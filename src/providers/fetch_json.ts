@@ -50,7 +50,13 @@ export function retryConfig(
                 return true;
             }
 
-            if (e.toString().includes('FetchError') || e.toString().includes('Failed to fetch')) {
+            // Node reports a network failure as "TypeError: fetch failed", browsers as "Failed to fetch"
+            const message = e.toString();
+            if (
+                message.includes('FetchError') ||
+                message.includes('Failed to fetch') ||
+                message.includes('fetch failed')
+            ) {
                 return true;
             }
 
