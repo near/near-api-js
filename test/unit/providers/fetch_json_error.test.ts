@@ -51,6 +51,17 @@ describe('fetchJsonError', () => {
         expect(fetch).toHaveBeenCalledTimes(1);
     });
 
+    test('retries a network rejection from Node fetch', async () => {
+        const fetch = vi.spyOn(global, 'fetch');
+        fetch.mockRejectedValueOnce(new TypeError('fetch failed'));
+        fetch.mockResolvedValueOnce(Response.json({ jsonrpc: '2.0', id: '1', result: { chain_id: 'testnet' } }));
+
+        await expect(fetchJsonRpc(RPC_URL, statusRequest, {}, retryConfig(3, 1.5, 0))).resolves.toMatchObject({
+            result: { chain_id: 'testnet' },
+        });
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
     test.each(['missing RPC result', 'network rejection'])(
         'fails over after %s from a real JsonRpcProvider',
         async (failure) => {
