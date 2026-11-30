@@ -14,7 +14,7 @@
         "near-api-js": "file:.."
     },
     "devDependencies": {
-        "@types/node": "26.6.6",
+        "@types/node": "26.6.11",
         "picomatch": "4.0.7",
         "postcss": "8.5.32",
         "rollup": "4.68.2",
