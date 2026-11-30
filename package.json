@@ -105,7 +105,7 @@
         "@commitlint/cli": "21.2.4",
         "@commitlint/config-conventional": "21.2.4",
         "@hey-api/openapi-ts": "^0.99.0",
-        "@types/node": "26.6.6",
+        "@types/node": "26.6.11",
         "@vitest/coverage-v8": "5.1.0",
         "@vitest/ui": "5.1.0",
         "commitlint": "21.2.4",
