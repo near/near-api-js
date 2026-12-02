@@ -34,7 +34,7 @@ export function formatNearAmount(balance: string | number | bigint, fracDigits: 
     if (fracDigits !== NEAR_NOMINATION_EXP) {
         // Adjust balance for rounding at given number of digits
         const roundingExp = NEAR_NOMINATION_EXP - fracDigits - 1;
-        if (roundingExp > 0) {
+        if (roundingExp >= 0) {
             balanceBN += ROUNDING_OFFSETS[roundingExp]!;
         }
     }
