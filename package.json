@@ -108,7 +108,7 @@
         "@types/node": "26.6.6",
         "@vitest/coverage-v8": "5.1.0",
         "@vitest/ui": "5.1.0",
-        "commitlint": "21.2.4",
+        "commitlint": "21.3.0",
         "husky": "9.1.7",
         "near-hello": "0.5.1",
         "near-sandbox": "0.3.5",
