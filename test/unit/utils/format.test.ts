@@ -24,6 +24,8 @@ test.each`
     ${'1000000100000000000000000000000'} | ${undefined} | ${'1,000,000.1'}
     ${'1000100000000000000000000000000'} | ${undefined} | ${'1,000,100'}
     ${'910000000000000000000000'}        | ${0}         | ${'1'}
+    ${'15'}                              | ${23}        | ${'0.00000000000000000000002'}
+    ${'14'}                              | ${23}        | ${'0.00000000000000000000001'}
 `('formatNearAmount($balance, $fracDigits) returns $expected', ({ balance, fracDigits, expected }) => {
     expect(formatNearAmount(balance as string, fracDigits as number | undefined)).toEqual(expected as string);
 });
