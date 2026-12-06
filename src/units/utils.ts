@@ -5,6 +5,11 @@ export function toUnits(amount: NumericString | number, exponent: number): bigin
     if (!cleanedAmount) {
         throw new Error('Amount cannot be empty');
     }
+    if (/[eE]/.test(cleanedAmount)) {
+        throw new Error(
+            `Cannot parse '${amount}': scientific notation is not supported, pass a plain decimal string instead`
+        );
+    }
     const split = cleanedAmount.split('.');
     const wholePart = split[0];
     const fracPart = split[1] || '';

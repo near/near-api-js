@@ -34,3 +34,10 @@ test(`nearToYocto throws on non-numeric input`, () => {
     expect(() => nearToYocto('100%' as any)).toThrowError();
     expect(() => nearToYocto('5.1a3' as any)).toThrowError();
 });
+
+test.each<NumericString | number>([1e-7, 1e21, '1e-7' as NumericString, '1E+21' as NumericString])(
+    'nearToYocto(%s) rejects scientific notation',
+    (input) => {
+        expect(() => nearToYocto(input)).toThrowError('scientific notation is not supported');
+    }
+);

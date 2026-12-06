@@ -64,6 +64,10 @@ test('parseNearAmount fails when parsing whitespace-only strings', () => {
     }).toThrowError('Amount cannot be empty');
 });
 
+test.each([1e-7, 1e21, '1e-7', '1E+21'] as const)('parseNearAmount(%s) rejects scientific notation', (input) => {
+    expect(() => parseNearAmount(input)).toThrowError('scientific notation is not supported');
+});
+
 test('NEAR_NOMINATION value', () => {
     expect(NEAR_NOMINATION).toEqual(1000000000000000000000000n);
 });
