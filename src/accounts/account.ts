@@ -563,7 +563,7 @@ export class Account {
      * 1. Top-level accounts of the form `name.tla` (e.g., `bob.near`):
      *
      * 2. Sub-accounts of the current account (e.g., `sub.ana.near`):
-     *    - The new account ID must end with the current account ID
+     *    - The new account ID must end with `.` followed by the current account ID
      *    - Example: If your account is `ana.near`, you can create `sub.ana.near`
      *
      * Creating `name.tla` outside this account's subtree calls `create_account` on the `tla` account;
@@ -576,8 +576,12 @@ export class Account {
      *
      */
     public async createAccount({ newAccountId, publicKey, nearToTransfer = 0n }: CreateAccountArgs) {
-        if (newAccountId.endsWith(this.accountId)) {
+        if (newAccountId.endsWith(`.${this.accountId}`)) {
             return this.createSubAccount({ accountOrPrefix: newAccountId, publicKey, nearToTransfer });
+        }
+
+        if (newAccountId === this.accountId) {
+            return this.sendCreateAccountTx(newAccountId, publicKey, nearToTransfer);
         }
 
         const splitted = newAccountId.split('.');
@@ -615,17 +619,25 @@ export class Account {
      *
      */
     public async createSubAccount({ accountOrPrefix, publicKey, nearToTransfer = 0n }: CreateSubAccountArgs) {
-        if (!this.signer) throw new Error('Please set a signer');
-
         const newAccountId = accountOrPrefix.includes('.') ? accountOrPrefix : `${accountOrPrefix}.${this.accountId}`;
 
         if (newAccountId.length > 64) {
             throw new Error('Accounts cannot exceed 64 characters');
         }
 
-        if (!newAccountId.endsWith(this.accountId)) {
-            throw new Error(`New account must end up with ${this.accountId}`);
+        if (!newAccountId.endsWith(`.${this.accountId}`)) {
+            throw new Error(`New account must be a sub-account ending with .${this.accountId}`);
         }
+
+        return this.sendCreateAccountTx(newAccountId, publicKey, nearToTransfer);
+    }
+
+    private async sendCreateAccountTx(
+        newAccountId: string,
+        publicKey: PublicKey | string,
+        nearToTransfer: bigint | string | number
+    ) {
+        if (!this.signer) throw new Error('Please set a signer');
 
         const actions = [
             createAccount(),
