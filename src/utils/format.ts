@@ -31,6 +31,10 @@ for (let i = 0, offset = 5n; i < NEAR_NOMINATION_EXP; i++, offset = offset * BN1
  */
 export function formatNearAmount(balance: string | number | bigint, fracDigits: number = NEAR_NOMINATION_EXP): string {
     let balanceBN = BigInt(balance);
+    const isNegative = balanceBN < 0n;
+    if (isNegative) {
+        balanceBN = -balanceBN;
+    }
     if (fracDigits !== NEAR_NOMINATION_EXP) {
         // Adjust balance for rounding at given number of digits
         const roundingExp = NEAR_NOMINATION_EXP - fracDigits - 1;
@@ -46,7 +50,8 @@ export function formatNearAmount(balance: string | number | bigint, fracDigits: 
         .padStart(NEAR_NOMINATION_EXP, '0')
         .substring(0, fracDigits);
 
-    return trimTrailingZeroes(`${formatWithCommas(wholeStr)}.${fractionStr}`);
+    const formatted = trimTrailingZeroes(`${formatWithCommas(wholeStr)}.${fractionStr}`);
+    return isNegative && formatted !== '0' ? `-${formatted}` : formatted;
 }
 
 /**
