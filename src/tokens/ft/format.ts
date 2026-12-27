@@ -1,3 +1,5 @@
+import { normalizeDecimalAmount } from '../../units/utils.js';
+
 export const MAX_NOMINATION_EXP = 24;
 
 /**
@@ -25,7 +27,7 @@ export function formatAmount(
  * Convert human readable amount to internal indivisible units.
  */
 export function parseAmount(amount: string, fracDigits: number): string {
-    amount = cleanupAmount(amount);
+    amount = normalizeDecimalAmount(amount);
     const split = amount.split('.');
 
     if (split.length > 2) {
@@ -42,15 +44,6 @@ export function parseAmount(amount: string, fracDigits: number): string {
     }
 
     return trimLeadingZeroes(wholePart + fracPart.substring(0, fracDigits).padEnd(fracDigits, '0'));
-}
-
-/**
- * Removes commas from the input
- * @param amount A value or amount that may contain commas
- * @returns string The cleaned value
- */
-function cleanupAmount(amount: string): string {
-    return amount.replace(/,/g, '.').trim();
 }
 
 /**

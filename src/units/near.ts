@@ -5,7 +5,7 @@ const NEAR_NOMINATION_EXP = 24;
 
 /**
  * Converts NEAR to integer yoctoNEAR (10^24 yoctoNEAR per NEAR).
- * @param near - Decimal amount. Prefer a string to avoid JavaScript number precision loss.
+ * @param near - Decimal amount without commas (e.g. "1234.56"). Prefer a string to avoid JavaScript number precision loss.
  * @returns The amount in yoctoNEAR, without rounding.
  * @throws If the amount cannot be parsed or has more than 24 fractional digits.
  */

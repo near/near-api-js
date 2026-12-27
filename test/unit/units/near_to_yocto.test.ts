@@ -25,6 +25,12 @@ test(`nearToYocto throws on empty string`, () => {
     expect(() => nearToYocto(' ')).toThrowError('Amount cannot be empty');
 });
 
+test.each(['1,234', '1,000,000.5', '1,5'])('nearToYocto rejects comma-formatted amount %s', (amount) => {
+    expect(() => nearToYocto(amount as NumericString)).toThrowError(
+        'Amounts cannot contain commas. Use an ungrouped dot-decimal string, e.g. "1234.56".'
+    );
+});
+
 test(`nearToYocto throws on amount with more than 24 decimals`, () => {
     expect(() => nearToYocto('0.0000000000000000000000001')).toThrowError(`Cannot parse '0.0000000000000000000000001'`);
 });

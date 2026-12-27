@@ -11,7 +11,7 @@ const TERA_NOMINATION_EXP = 12;
  * @throws If the amount cannot be parsed or has more than 9 fractional digits.
  */
 export function gigaToGas(giga: NumericString | number): bigint {
-    return toUnits(giga, GIGA_NOMINATION_EXP);
+    return toUnits(giga, GIGA_NOMINATION_EXP, { stripCommas: true });
 }
 
 /**
@@ -21,5 +21,5 @@ export function gigaToGas(giga: NumericString | number): bigint {
  * @throws If the amount cannot be parsed or has more than 12 fractional digits.
  */
 export function teraToGas(tera: NumericString | number): bigint {
-    return toUnits(tera, TERA_NOMINATION_EXP);
+    return toUnits(tera, TERA_NOMINATION_EXP, { stripCommas: true });
 }

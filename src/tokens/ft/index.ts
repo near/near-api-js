@@ -22,7 +22,7 @@ abstract class BaseFT {
     /**
      * Converts a decimal number to indivisible units
      *
-     * @param amount - Decimal token amount. Prefer a string to avoid number precision loss.
+     * @param amount - Decimal token amount without commas (e.g. "1234.56"). Prefer a string to avoid number precision loss.
      * @returns The amount in the token's smallest units, using `metadata.decimals`.
      * Fractional digits beyond the token's precision are truncated, not rounded.
      * @throws If the input cannot be parsed or exceeds the parser's maximum of 24 fractional digits.
