@@ -22,15 +22,14 @@ test('test toUnits parses formatted amount', () => {
     expect(NEAR.toUnits('0')).toBe(BigInt('0'));
 });
 
-test('test toUnits parses formatted amount with comma', () => {
-    expect(NEAR.toUnits('1,234')).toBe(BigInt('1234000000000000000000000'));
-    expect(NEAR.toUnits('1,234567')).toBe(BigInt('1234567000000000000000000'));
-
-    expect(NEAR.toUnits('00001,234')).toBe(BigInt('1234000000000000000000000'));
-    expect(NEAR.toUnits('0000000000000,576919')).toBe(BigInt('576919000000000000000000'));
-    // exceeds the precision, rounding down
-    expect(NEAR.toUnits('0000000000000,5769191111')).toBe(BigInt('576919111100000000000000'));
-});
+test.each(['1,234', '1,234567', '00001,234', '0000000000000,576919', '0000000000000,5769191111', '1,000,000.5'])(
+    'test toUnits rejects comma-formatted amount %s',
+    (amount) => {
+        expect(() => NEAR.toUnits(amount)).toThrowError(
+            'Amounts cannot contain commas. Use an ungrouped dot-decimal string, e.g. "1234.56".'
+        );
+    }
+);
 
 test('test toUnits fails on precision of more than 24 decimals', () => {
     // there's 25 ones after the point

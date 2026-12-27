@@ -1,7 +1,8 @@
 import type { NumericString } from './types.js';
 
-export function toUnits(amount: NumericString | number, exponent: number): bigint {
-    const cleanedAmount = cleanupAmount(`${amount}`);
+export function toUnits(amount: NumericString | number, exponent: number, options?: { stripCommas: boolean }): bigint {
+    const input = `${amount}`;
+    const cleanedAmount = normalizeDecimalAmount(options?.stripCommas ? input.replace(/,/g, '') : input);
     if (!cleanedAmount) {
         throw new Error('Amount cannot be empty');
     }
@@ -14,8 +15,11 @@ export function toUnits(amount: NumericString | number, exponent: number): bigin
     return BigInt(trimLeadingZeroes(wholePart + fracPart.padEnd(exponent, '0')));
 }
 
-function cleanupAmount(amount: string): string {
-    return amount.replace(/,/g, '').trim();
+export function normalizeDecimalAmount(amount: string): string {
+    if (amount.includes(',')) {
+        throw new Error('Amounts cannot contain commas. Use an ungrouped dot-decimal string, e.g. "1234.56".');
+    }
+    return amount.trim();
 }
 
 function trimLeadingZeroes(value: string): string {

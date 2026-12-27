@@ -35,16 +35,14 @@ test('test toUnits parses formatted amount', () => {
     expect(FT.toUnits('0')).toBe(BigInt('0'));
 });
 
-test('test toUnits parses formatted amount with comma', () => {
-    expect(FT.toUnits('1,234')).toBe(BigInt('1234000'));
-    expect(FT.toUnits('1,234567')).toBe(BigInt('1234567'));
-    // exceeds the precision, rounding down
-    expect(FT.toUnits('1,2345678')).toBe(BigInt('1234567'));
-    expect(FT.toUnits('00001,234')).toBe(BigInt('1234000'));
-    expect(FT.toUnits('0000000000000,576919')).toBe(BigInt('576919'));
-    // exceeds the precision, rounding down
-    expect(FT.toUnits('0000000000000,5769191111')).toBe(BigInt('576919'));
-});
+test.each(['1,234', '1,234567', '1,2345678', '00001,234', '0000000000000,576919', '0000000000000,5769191111'])(
+    'test toUnits rejects comma-formatted amount %s',
+    (amount) => {
+        expect(() => FT.toUnits(amount)).toThrowError(
+            'Amounts cannot contain commas. Use an ungrouped dot-decimal string, e.g. "1234.56".'
+        );
+    }
+);
 
 test('test toUnits fails on precision of more than 24 decimals', () => {
     // there's 25 ones after the point
