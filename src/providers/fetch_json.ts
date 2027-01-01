@@ -74,6 +74,20 @@ export class ProviderError extends Error {
     }
 }
 
+// nearcore sends TIMEOUT_ERROR with HTTP 408 and INTERNAL_ERROR with HTTP 500, both with a JSON-RPC error body
+async function readRpcErrorBody(res: Response): Promise<string | undefined> {
+    try {
+        const body = await res.text();
+        const { error } = JSON.parse(body);
+        const isRpcError =
+            (error?.name === 'HANDLER_ERROR' && error.cause?.name) ||
+            (error?.name === 'INTERNAL_ERROR' && error.cause?.info);
+        return isRpcError ? body : undefined;
+    } catch {
+        return undefined;
+    }
+}
+
 /**
  * Performs an HTTP request to an RPC endpoint
  * @param url URL for the HTTP request
@@ -87,7 +101,11 @@ export async function fetchJsonRpc<Req extends JsonRpcRequest>(
     headers: object,
     retryConfig: BackOffOptions<ProviderError>
 ): Promise<JsonRpcResponse<Req['method']>> {
+    // The node's error from the latest attempt, returned if no retries are left
+    let rpcErrorBody: string | undefined;
+
     const response = await backOff(async () => {
+        rpcErrorBody = undefined;
         const res = await fetch(url, {
             method: 'POST',
             body: JSON.stringify(json),
@@ -97,8 +115,10 @@ export async function fetchJsonRpc<Req extends JsonRpcRequest>(
         const { status } = res;
 
         if (status === 500) {
+            rpcErrorBody = await readRpcErrorBody(res);
             throw new ProviderError('Internal server error', { cause: status });
         } else if (status === 408) {
+            rpcErrorBody = await readRpcErrorBody(res);
             throw new ProviderError('Timeout error', { cause: status });
         } else if (status === 429) {
             throw new ProviderError(await res.text(), { cause: status });
@@ -109,7 +129,10 @@ export async function fetchJsonRpc<Req extends JsonRpcRequest>(
         }
 
         return res;
-    }, retryConfig);
+    }, retryConfig).catch((error) => {
+        if (rpcErrorBody === undefined) throw error;
+        return new Response(rpcErrorBody);
+    });
 
     if (!response) {
         throw new TypedError(`Exceeded ${RETRY_NUMBER} attempts for ${url}.`, 'RetriesExceeded');
