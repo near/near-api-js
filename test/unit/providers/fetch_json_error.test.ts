@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test, vi } from 'vitest';
 import { FailoverRpcProvider, JsonRpcProvider } from '../../../src/index.js';
 import { fetchJsonRpc, ProviderError, retryConfig } from '../../../src/providers/fetch_json.js';
+import { InternalRpcError, TransactionTimeoutError } from '../../../src/rpc-errors/index.js';
 
 describe('fetchJsonError', () => {
     const RPC_URL = 'https://rpc.testnet.near.org';
@@ -26,6 +27,41 @@ describe('fetchJsonError', () => {
 
         await expect(fetchJsonRpc(RPC_URL, statusRequest, {}, retryConfig())).rejects.toThrowError(
             new ProviderError('Timeout error', { cause: 408 })
+        );
+    });
+
+    test.each([
+        [408, { name: 'HANDLER_ERROR', cause: { name: 'TIMEOUT_ERROR', info: {} } }, TransactionTimeoutError],
+        [500, { name: 'INTERNAL_ERROR', cause: { name: 'INTERNAL_ERROR', info: {} } }, InternalRpcError],
+    ])("throws the node's error after retrying HTTP %i", async (status, error, errorClass) => {
+        const fetch = vi
+            .spyOn(global, 'fetch')
+            .mockImplementation(() => Promise.resolve(Response.json({ jsonrpc: '2.0', id: '1', error }, { status })));
+        const provider = new JsonRpcProvider({ url: RPC_URL }, { retries: 2, wait: 0 });
+
+        await expect(provider.viewNodeStatus()).rejects.toThrow(errorClass);
+        expect(fetch).toHaveBeenCalledTimes(2);
+    });
+
+    test('ignores an earlier error body if the last attempt has none', async () => {
+        const error = { name: 'HANDLER_ERROR', cause: { name: 'TIMEOUT_ERROR', info: {} } };
+        vi.spyOn(global, 'fetch')
+            .mockResolvedValueOnce(Response.json({ jsonrpc: '2.0', id: '1', error }, { status: 408 }))
+            .mockResolvedValueOnce(Response.json({ error: 'upstream timed out' }, { status: 408 }));
+
+        await expect(fetchJsonRpc(RPC_URL, statusRequest, {}, retryConfig(2))).rejects.toThrowError(
+            new ProviderError('Timeout error', { cause: 408 })
+        );
+    });
+
+    test('drops an earlier error body if the last attempt fails differently', async () => {
+        const error = { name: 'HANDLER_ERROR', cause: { name: 'TIMEOUT_ERROR', info: {} } };
+        vi.spyOn(global, 'fetch')
+            .mockResolvedValueOnce(Response.json({ jsonrpc: '2.0', id: '1', error }, { status: 408 }))
+            .mockResolvedValueOnce(new Response('', { status: 503 }));
+
+        await expect(fetchJsonRpc(RPC_URL, statusRequest, {}, retryConfig(2))).rejects.toThrowError(
+            new ProviderError(`${RPC_URL} unavailable`, { cause: 503 })
         );
     });
 
