@@ -538,7 +538,7 @@ export class Account {
         throwOnFailure = true,
         signer = this.signer,
     }: SignAndSendTransactionsArgs) {
-        if (!this.signer) throw new Error('Please set a signer');
+        if (!signer) throw new Error('Please set a signer');
 
         const results = await Promise.all(
             transactions.map(async ({ receiverId, actions }) => {
